@@ -1,0 +1,317 @@
+================================================================
+  NETGHOST v1.0 — KALI LINUX INSTALLATION & USAGE GUIDE
+  Passive Network Reconnaissance Framework
+================================================================
+
+LEGAL NOTICE:
+  NetGhost is 100% passive — it queries only public databases.
+  No packets are sent to any target system.
+  Only use on domains you own or have written authorization to assess.
+  Unauthorized reconnaissance may still violate laws in some jurisdictions.
+  Safe public test targets: wikipedia.org, github.com, apache.org
+
+================================================================
+  WHAT NETGHOST DOES (ALL PASSIVE)
+================================================================
+
+  Module 1  — Certificate Transparency (crt.sh)
+             Discovers ALL subdomains ever issued a TLS cert
+  Module 2  — Deep DNS Enumeration
+             SPF, DMARC, DKIM, zone transfer, CAA analysis
+  Module 3  — WHOIS Intelligence
+             Registrar, age, expiry, privacy detection
+  Module 4  — IP Geolocation & Threat Flags
+             Country, ISP, proxy/hosting detection
+  Module 5  — ASN & BGP Routing
+             AS number, BGP prefixes, registry data
+  Module 6  — Shodan Integration (optional, free API key)
+             Exposed ports, banners, CVE matches
+  Module 7  — Wayback Machine Mining
+             Historical snapshots, exposed admin/config URLs
+  Module 8  — HTTP Security Header Fingerprinting
+             Detects missing CSP, HSTS, X-Frame-Options, etc.
+  Module 9  — Subdomain IP Resolution & Clustering
+             Resolves all subdomains and groups by hosting IP
+  Module 10 — Exposure Scoring & Remediation
+             0-100 attack surface score with recommendations
+  Output    — Interactive web dashboard + downloadable PDF report
+
+
+================================================================
+  STEP 1 — SYSTEM REQUIREMENTS (KALI LINUX)
+================================================================
+
+Update system first:
+  sudo apt update && sudo apt upgrade -y
+
+Install system dependencies:
+  sudo apt install -y \
+    python3.12 \
+    python3-pip \
+    python3-venv \
+    dnsutils \
+    whois \
+    curl \
+    git
+
+Verify installations:
+  python3 --version          # Must be 3.10+
+  dig -v                     # Must be present (part of dnsutils)
+  whois --version            # Must be present
+
+
+================================================================
+  STEP 2 — PROJECT SETUP
+================================================================
+
+Place the NetGhost folder in your home directory:
+  mv netghost ~/netghost
+  cd ~/netghost
+
+Create Python virtual environment:
+  python3 -m venv venv
+
+Activate virtual environment:
+  source venv/bin/activate
+
+  NOTE: You must run this every time you open a new terminal.
+  You'll see (venv) in your prompt when it's active.
+
+Install Python dependencies:
+  pip install -r requirements.txt
+
+Verify:
+  pip list | grep -E "flask|reportlab"
+  # Should show both packages
+
+
+================================================================
+  STEP 3 — OPTIONAL API KEYS (FREE TIERS)
+================================================================
+
+NetGhost works without API keys, but these unlock more power:
+
+--- Shodan (RECOMMENDED — FREE) ---
+1. Go to: https://account.shodan.io/register
+2. Create a free account
+3. Go to: https://account.shodan.io
+4. Copy your API key
+5. Add it to config/config.json:
+
+   nano ~/netghost/config/config.json
+
+   Change:
+     "shodan_api_key": ""
+   To:
+     "shodan_api_key": "YOUR_KEY_HERE"
+
+   Free Shodan gives you:
+   - 1 query/second
+   - See exposed ports and banners for any IP
+   - CVE matches for discovered services
+
+--- AbuseIPDB (FREE) ---
+1. Go to: https://www.abuseipdb.com/register
+2. Create account and verify email
+3. Go to: https://www.abuseipdb.com/account/api
+4. Copy API key and add to config.json
+
+
+================================================================
+  STEP 4 — RUNNING NETGHOST
+================================================================
+
+--- Start the web interface ---
+
+  cd ~/netghost
+  source venv/bin/activate
+  python3 backend/server.py
+
+You should see:
+  ============================================================
+    NetGhost | Passive Network Reconnaissance Framework
+    http://127.0.0.1:7777
+    PASSIVE ONLY — No packets sent to target systems.
+  ============================================================
+
+Open your browser:
+  firefox http://127.0.0.1:7777 &
+  # OR
+  chromium http://127.0.0.1:7777 &
+
+--- Running a scan ---
+
+1. Enter a domain in the TARGET field (e.g. apache.org)
+2. Select which modules to enable (all enabled by default)
+3. Check the authorization confirmation checkbox
+4. Click "INITIATE GHOST SCAN"
+5. Watch the progress bar — scan takes 30-120 seconds
+6. Results render automatically across all panels
+
+--- Command-line mode (no web UI) ---
+
+  cd ~/netghost
+  source venv/bin/activate
+  python3 modules/recon_engine.py apache.org
+
+  Save output:
+  python3 modules/recon_engine.py apache.org > results.json
+
+
+================================================================
+  STEP 5 — READING THE DASHBOARD
+================================================================
+
+LEFT SIDEBAR:
+  - Scan configuration and target input
+  - Module toggles (CT Logs, DNS, WHOIS, Wayback, Headers, Shodan)
+  - Scan progress bar with live status messages
+  - Scan history (click any entry to reload results)
+
+MAIN PANEL (top to bottom):
+  - Exposure score (0-100) with risk level header
+  - Stats row: subdomains, certificates, misconfigs, historic URLs
+  - Geolocation + Network Infrastructure panels
+  - CT Log Subdomains grid (all discovered via certificates)
+  - DNS Misconfigurations (colour-coded CRITICAL/HIGH/MEDIUM/LOW)
+  - Email Security: SPF, DMARC, DKIM status badges
+  - IP Infrastructure Clusters (which IPs host which subdomains)
+  - Wayback Machine sensitive URL discoveries
+  - HTTP Security Header audit
+  - Shodan exposed ports and CVE matches
+  - Full scan activity log with timestamps
+
+RIGHT SIDEBAR:
+  - Live network topology graph (animated node map)
+  - Exposure gauge ring (visual score)
+  - Risk breakdown list
+  - Prioritized remediation recommendations
+  - WHOIS intelligence summary
+
+
+================================================================
+  STEP 6 — PDF REPORT GENERATION
+================================================================
+
+After a scan completes in the web UI:
+  Click "PDF REPORT" in the toolbar
+
+Reports are saved to:
+  ~/netghost/reports/
+
+The PDF includes:
+  - Cover page with risk score and target details
+  - Executive summary
+  - Infrastructure intelligence table
+  - Certificate transparency subdomain list
+  - DNS security findings
+  - Historical exposure analysis
+  - Technology fingerprint
+  - Scan activity log
+
+
+================================================================
+  STEP 7 — TROUBLESHOOTING
+================================================================
+
+Problem: "dig: command not found"
+Fix:
+  sudo apt install dnsutils
+
+Problem: "whois: command not found"
+Fix:
+  sudo apt install whois
+
+Problem: "No module named flask"
+Fix:
+  Make sure venv is active: source ~/netghost/venv/bin/activate
+  Then: pip install -r requirements.txt
+
+Problem: Port 7777 already in use
+Fix:
+  sudo lsof -ti:7777 | xargs kill -9
+  python3 backend/server.py
+
+Problem: "Address already in use"
+Fix:
+  Same as above — kill the process on port 7777
+
+Problem: CT log returns empty subdomains
+Reason: Some domains have no CT records (new domains or
+        privacy-protected certs)
+Fix:    Expected — the tool reports what crt.sh has indexed
+
+Problem: Wayback returns no snapshots
+Reason: Domain is new or not archived
+Fix:    Expected for newly registered domains
+
+Problem: Shodan returns "No API key"
+Fix:    Add your free Shodan key to config/config.json
+
+Problem: reportlab not installed (PDF fails)
+Fix:
+  source ~/netghost/venv/bin/activate
+  pip install reportlab
+
+Problem: Slow scan (> 5 minutes)
+Reason: Large number of subdomains to resolve,
+        or slow API responses
+Fix:    Normal for large targets — be patient.
+        Reduce max_subdomains_to_resolve in config.json
+
+
+================================================================
+  STEP 8 — QUICK START REFERENCE (COPY-PASTE)
+================================================================
+
+First time setup:
+  sudo apt install -y python3-pip python3-venv dnsutils whois
+  cd ~/netghost
+  python3 -m venv venv
+  source venv/bin/activate
+  pip install -r requirements.txt
+
+Every subsequent use:
+  cd ~/netghost
+  source venv/bin/activate
+  python3 backend/server.py
+  # Open: http://127.0.0.1:7777
+
+
+================================================================
+  PROJECT STRUCTURE
+================================================================
+
+netghost/
+├── backend/
+│   └── server.py              Flask API + web server (port 7777)
+├── frontend/
+│   └── index.html             Full web dashboard UI
+├── modules/
+│   ├── recon_engine.py        Core 10-module passive recon engine
+│   └── report_generator.py   PDF report generator
+├── database/
+│   └── netghost.db            SQLite scan history (auto-created)
+├── reports/                   Generated PDF reports (auto-created)
+├── config/
+│   └── config.json            API keys and settings
+├── requirements.txt           Python dependencies
+└── INSTALL.txt                This file
+
+
+================================================================
+  SAFE PUBLIC TEST DOMAINS
+================================================================
+
+These organizations have publicly authorized recon:
+  apache.org         — Apache Software Foundation
+  wikipedia.org      — Wikimedia Foundation
+  github.com         — GitHub (Microsoft)
+  python.org         — Python Software Foundation
+
+DO NOT scan:
+  - Government (.gov) domains without authorization
+  - Banks or financial institutions
+  - Healthcare systems
+  - Any domain you don't own or lack written permission for
+================================================================

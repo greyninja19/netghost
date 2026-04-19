@@ -1,0 +1,7 @@
+{
+  "shodan_api_key": "",
+  "abuseipdb_api_key": "",
+  "max_subdomains_to_resolve": 200,
+  "scan_timeout": 300,
+  "notes": "Get free Shodan API key at https://account.shodan.io — free tier gives 1 query/second. Get AbuseIPDB key at https://www.abuseipdb.com/api."
+}
