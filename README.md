@@ -29,7 +29,7 @@ Getting Started
 Installation
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/yourusername/NetGhost.git
+   git clone https://github.com/greyninja19/NetGhost.git
    cd NetGhost
    ```
 2. **Install dependencies**
